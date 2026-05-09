@@ -1,0 +1,27 @@
+name: KDE-Plasma-RDP
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install KDE and Desktop Environment
+        run: |
+          sudo apt update
+          # Using --no-install-recommends makes it faster and less likely to hang
+          sudo apt install -y kde-plasma-desktop
+          
+      - name: Install Chrome Remote Desktop
+        run: |
+          wget https://dl.google.com/linux/direct/chrome-remote-desktop_current_amd64.deb
+          sudo dpkg --install chrome-remote-desktop_current_amd64.deb || sudo apt install -fy
+          
+      - name: Configure and Start RDP
+        env:
+          AUTH_CODE: ${{ secrets.CHROME_RDP_CODE }}
+        run: |
+          # We add the --pin flag here. Ensure it is 6 digits.
+          # We use 'printf' to feed the pin into the setup script
+          echo "123456" | ${AUTH_CODE} --pin=123456
+          
+      - name: Keep Alive
+        run: sleep 21600 # This keeps the job running so the RDP doesn't close immediately
